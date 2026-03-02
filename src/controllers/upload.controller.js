@@ -1,6 +1,7 @@
 import fs from 'fs';
 import { parse } from 'csv-parse';
 import  pool from '../db.js';
+import { saveLog } from "../mongo.js";
 
 
 // POST /api/upload/cargos
@@ -15,6 +16,7 @@ export const uploadCargos = (req, res) => {
         if (rows.length) {
           const values = rows.map(r => `('${r.id}','${r.cargo}')`).join(',');
           await pool.query(`INSERT INTO cargo (id, cargo) VALUES ${values}`);
+          await saveLog("INSERT_CARGO", { total: rows.length });
         }
         res.json({ ok: true, total: rows.length });
       } catch (err) {

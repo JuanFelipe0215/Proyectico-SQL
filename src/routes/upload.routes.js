@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import multer from 'multer';
+
 import * as u from '../controllers/upload.controller.js';
 
 const router = Router();

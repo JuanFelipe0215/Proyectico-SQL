@@ -1,4 +1,5 @@
 import pool from "../db.js";
+import { saveLog } from "../mongo.js";
 
 
 export async function consulta1(req, res) {
@@ -15,6 +16,19 @@ export async function consulta1(req, res) {
         JOIN libro l    ON l.id = p.libro_id;
     `;
 
-    const [rows] = await pool.query(sql);
-    return res.json(rows);
+    try {
+        const [rows] = await pool.query(sql);
+
+        // log de consulta 
+        await saveLog("SELECT_CONSULTA1", {
+            total: rows.length,
+            method: req.method,
+            route: req.originalUrl,
+        });
+
+        return res.json(rows);
+    } catch (err) {
+        await saveLog("ERROR_CONSULTA1", { message: err.message });
+        return res.status(500).json({ error: "Error en consulta1", detail: err.message });
+    }
 }
